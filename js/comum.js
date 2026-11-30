@@ -184,6 +184,31 @@
     if (r.erro) throw new Error(`${r.enviados} enviado(s); ${r.restantes} continuam no aparelho (${r.erro.message})`);
     return r;
   }
+  // Pede ao PC do COA para reler a planilha e o SGPA e publicar de novo (o PC confere o GitHub a cada 30 s)
+  async function pedirAtualizacao() {
+    const br = S.config.branch || 'main', ref = (await gh('git/ref/heads/' + br)).object.sha;
+    let ant = null; try { ant = JSON.parse(localStorage.getItem('pend-pedido')); } catch (e) {}
+    if (ant && Date.now() - new Date(ant.em) < 90000) return { ...ant, ref }; // pedido recente: só espera
+    const p = { id: Date.now().toString(36) + '-' + S.usuario, em: new Date().toISOString(), usuario: S.usuario, nome: S.nome };
+    await ghCommit([{ caminho: 'dados/pedido.enc', conteudo: await C.cifrar(S.chave, p) }], `Pedido de atualização – ${S.nome}`);
+    try { localStorage.setItem('pend-pedido', JSON.stringify(p)); } catch (e) {}
+    return { ...p, ref: null };
+  }
+  // Espera o PC publicar (lê direto da API, sem esperar o GitHub Pages). Devolve os dados novos ou null.
+  async function esperarAtualizacao(antes, continuar, maxMin = 5) { // antes = dados que o celular já tem
+    const br = S.config.branch || 'main', fim = Date.now() + maxMin * 60000; let visto = null;
+    while (Date.now() < fim && continuar()) {
+      await new Promise(r => setTimeout(r, 15000));
+      if (!navigator.onLine || !continuar()) continue;
+      try {
+        const sha = (await gh('git/ref/heads/' + br)).object.sha; if (sha === visto) continue; visto = sha;
+        const d = await C.decifrar(S.chave, await ghLer('dados/pendencias.enc'));
+        // resposta a um pedido (o meu ou de outro técnico, feito depois do que eu tinha)
+        if (d.geradoEm !== antes.geradoEm && d.pedidoAtendido && d.pedidoAtendido !== antes.pedidoAtendido) return d;
+      } catch (e) { console.warn('esperando atualização', e); }
+    }
+    return null;
+  }
   // site funciona offline (service worker)
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(e => console.warn('sw', e));
 
@@ -276,5 +301,5 @@
   }
 
   window.Painel = { menuUsuario, $, esc, p2, fmtDataHora, km, aviso, idPendencia, exigirLogin, sair, sessao: () => S, editarApontamento, excluirApontamento, reabrirPendencia, confirmar, acaoAdmin, lerCifrado, offline: () => usandoCopia || !navigator.onLine,
-    enviarApontamento, enviarFila, filaPor, filaTodos, filaQtd, salvarApontamento, resetCopia, sincronizar, atualizarBotaoSinc, carregarApontamentos, carregarFoto, reduzirFoto };
+    enviarApontamento, enviarFila, filaPor, filaTodos, filaQtd, salvarApontamento, resetCopia, sincronizar, pedirAtualizacao, esperarAtualizacao, atualizarBotaoSinc, carregarApontamentos, carregarFoto, reduzirFoto };
 })();

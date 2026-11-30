@@ -16,11 +16,31 @@
   // ---------- sincronizar (PC e celular) ----------
   const botoesSinc = [$('#btnAtualizar')];
   const marcarSinc = () => P.atualizarBotaoSinc(...botoesSinc);
+  // Sincronizar: envia o que está no aparelho e pede ao PC do COA para atualizar as pendências (planilha + SGPA)
+  let aguardando = null;
   async function sincronizar() {
     botoesSinc.forEach(b => { b.disabled = true; b.textContent = 'Sincronizando…'; });
-    try { const r = await P.sincronizar(); await carregar(); aviso(r.enviados ? `${r.enviados} apontamento(s) enviados. Pendências atualizadas.` : 'Pendências atualizadas.'); }
-    catch (e) { aviso(e.message, 'erro', 6000); }
+    let pedido = null;
+    try {
+      const r = await P.sincronizar();
+      try { pedido = await P.pedirAtualizacao(); } catch (e) { console.warn('pedido de atualização', e); }
+      await carregar();
+      const env = r.enviados ? `${r.enviados} apontamento(s) enviados. ` : '';
+      aviso(env + (pedido ? 'Pedido enviado ao PC do COA: as pendências atualizam em até 2 minutos.' : 'Pendências atualizadas.'), 'ok', 6000);
+    } catch (e) { aviso(e.message, 'erro', 6000); }
     botoesSinc.forEach(b => b.disabled = false); marcarSinc();
+    if (pedido) aguardarPc(pedido);
+  }
+  async function aguardarPc(pedido) {
+    const meu = aguardando = pedido.id, antes = { geradoEm: D.geradoEm, pedidoAtendido: D.pedidoAtendido };
+    $('#info').textContent = 'Aguardando o PC do COA atualizar…';
+    const d = await P.esperarAtualizacao(antes, () => aguardando === meu).catch(() => null);
+    if (aguardando !== meu) return; aguardando = null;
+    if (!d) { mostrarInfo(); return aviso('O PC do COA ainda não respondeu. Você está vendo a última atualização.', 'erro', 7000); }
+    D = d; usina = D.usina || USINA_PADRAO;
+    APS = await P.carregarApontamentos().catch(() => APS);
+    mostrarInfo(); desenhar();
+    aviso(`Pendências atualizadas agora: ${D.pendencias.filter(p => situacao(p) !== 'Resolvido').length} em aberto.`, 'ok', 6000);
   }
   botoesSinc.forEach(b => b.onclick = sincronizar);
   window.addEventListener('online', () => { marcarSinc(); aviso('Internet de volta. Toque em Sincronizar para enviar e atualizar.'); });
@@ -41,7 +61,7 @@
   function mostrarInfo() {
     const quando = D.geradoEm ? `${fmtDataHora(D.geradoEm)}${D.turno ? ', turno ' + D.turno : ''}` : '';
     const off = P.offline();
-    $('#info').textContent = !quando ? 'Nenhuma pendência publicada ainda' : off ? `Sem internet – dados de ${quando}` : `Atualizado em ${quando}`;
+    $('#info').textContent = !quando ? 'Nenhuma pendência publicada ainda' : off ? `Sem internet – dados de ${quando}` : `Atualizado em ${quando}${D.pedidoPor && !/^baixa/.test(D.pedidoAtendido || '') ? ' (pedido de ' + D.pedidoPor + ')' : ''}`;
     $('#info').classList.toggle('offline', off);
     $('#subLista').textContent = $('#info').textContent;
   }
