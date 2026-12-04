@@ -26,7 +26,7 @@
       try { pedido = await P.pedirAtualizacao(); } catch (e) { console.warn('pedido de atualização', e); }
       await carregar();
       const env = r.enviados ? `${r.enviados} apontamento(s) enviados. ` : '';
-      aviso(env + (pedido ? 'Pedido enviado ao PC do COA: as pendências atualizam em até 2 minutos.' : 'Pendências atualizadas.'), 'ok', 6000);
+      aviso(env + (pedido ? 'Pedido enviado ao PC do COA: as pendências atualizam em menos de 1 minuto.' : 'Pendências atualizadas.'), 'ok', 6000);
     } catch (e) { aviso(e.message, 'erro', 6000); }
     botoesSinc.forEach(b => b.disabled = false); marcarSinc();
     if (pedido) aguardarPc(pedido);

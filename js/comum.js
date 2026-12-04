@@ -198,7 +198,7 @@
   async function esperarAtualizacao(antes, continuar, maxMin = 5) { // antes = dados que o celular já tem
     const br = S.config.branch || 'main', fim = Date.now() + maxMin * 60000; let visto = null;
     while (Date.now() < fim && continuar()) {
-      await new Promise(r => setTimeout(r, 15000));
+      await new Promise(r => setTimeout(r, Date.now() < fim - (maxMin - 2) * 60000 ? 5000 : 15000)); // 5 s nos 2 primeiros minutos
       if (!navigator.onLine || !continuar()) continue;
       try {
         const sha = (await gh('git/ref/heads/' + br)).object.sha; if (sha === visto) continue; visto = sha;
