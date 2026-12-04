@@ -12,7 +12,24 @@
 
   // ---------- dados ----------
   const DIC = H.dic;
-  const R = H.r.map(x => ({ ab: x[0], bx: x[1], m: x[2], c: x[3], t: x[4], e: x[5], f: x[6], fr: x[7], o: x[8] }));
+  const R = H.r.map(x => ({ ab: x[0], bx: x[1], m: x[2], c: x[3], t: x[4], e: x[5], f: x[6], fr: x[7], o: x[8], ha: x[9] ?? null, hf: x[10] ?? null }));
+  // MTBF / MTTR: só conta o que é falha (instalação, retirada, projetos, checklist e oportunidades não são falhas)
+  const NAO_FALHA = /^(Instalação de equipamentos|Retirada de equipamentos|Retorno de equipamentos|Projetos|Checklist|Oportunidade)/;
+  const falha = r => !NAO_FALHA.test(DIC.c[r.c]);
+  const tAb = r => r.ab * 1440 + (r.ha ?? 0), tFim = r => r.bx * 1440 + (r.hf ?? r.ha ?? 0); // minutos
+  // MTBF (dias) de um conjunto de aberturas: por frota, (última − primeira) ÷ (nº de falhas − 1); somado entre frotas
+  function mtbf(lista) {
+    const g = new Map(); lista.forEach(r => { if (r.ab != null && falha(r)) { const a = g.get(r.fr) || []; a.push(tAb(r)); g.set(r.fr, a); } });
+    let soma = 0, int = 0, frotas = 0;
+    g.forEach(v => { if (v.length < 2) return; v.sort((a, b) => a - b); soma += v[v.length - 1] - v[0]; int += v.length - 1; frotas++; });
+    return int ? { dias: soma / int / 1440, frotas, int } : null;
+  }
+  // MTTR (horas): da abertura até a baixa, só falhas resolvidas
+  function mttr(lista) {
+    const v = lista.filter(r => r.ab != null && r.bx != null && falha(r)).map(r => tFim(r) - tAb(r)).filter(x => x >= 0);
+    return v.length ? { h: v.reduce((s, x) => s + x, 0) / v.length / 60, n: v.length } : null;
+  }
+  const fmtDur = h => h == null ? '–' : h < 48 ? nf(h, 1) + ' h' : nf(h / 24, 1) + ' dias';
   const HOJE = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
   const diaDeIso = s => Math.floor(Date.parse(s + 'T00:00:00Z') / 864e5);
   const isoDe = d => new Date(d * 864e5).toISOString().slice(0, 10);
@@ -32,7 +49,7 @@
   // ---------- filtros ----------
   const F = { per: 'safra', de: SAFRA, ate: HOJE, c: null, t: null, e: null, f: null, fr: null, o: null };
   const DIMS = { c: 'Classe', t: 'Técnico', e: 'Equipamento', f: 'Frente', fr: 'Frota', o: 'Ocorrência' };
-  const rotulo = (k, v) => k === 'fr' ? 'Frota ' + v : DIC[k][v];
+  const rotulo = (k, v) => k === 'fr' ? v : DIC[k][v];
   const bate = (r, ign) => { for (const k in DIMS) if (k !== ign && F[k] != null && r[k] !== F[k]) return false; return true; };
   const feitas = ign => R.filter(r => r.bx != null && r.bx >= F.de && r.bx <= F.ate && bate(r, ign));
   function periodo(p) {
@@ -139,8 +156,8 @@
   // ---------- partes do dashboard ----------
   function kpis(L) {
     const comT = L.filter(r => r.m != null), min = comT.reduce((s, r) => s + r.m, 0);
-    const comAb = L.filter(r => r.ab != null), dias = comAb.reduce((s, r) => s + (r.bx - r.ab), 0);
-    const mesmo = comAb.filter(r => r.bx === r.ab).length;
+    const comAb = L.filter(r => r.ab != null), mesmo = comAb.filter(r => r.bx === r.ab).length;
+    const aberturas = R.filter(r => r.ab != null && r.ab >= F.de && r.ab <= F.ate && bate(r)), MB = mtbf(aberturas), MR = mttr(L);
     const abertas = R.filter(r => r.bx == null && bate(r));
     const maisVelha = abertas.reduce((m, r) => r.ab != null ? Math.max(m, HOJE - r.ab) : m, 0);
     // comparação com o período anterior de mesmo tamanho
@@ -151,8 +168,8 @@
       ['Manutenções feitas', L.length, v => nf(v), varia(L.length, ant.length)],
       ['Horas de atendimento', min / 60, v => nf(v) + ' h', varia(min, minAnt)],
       ['Tempo médio', comT.length ? min / comT.length : 0, v => nf(v) + ' min', `${nf(comT.length / (L.length || 1) * 100)}% com tempo informado`],
-      ['Dias até a baixa', comAb.length ? dias / comAb.length : 0, v => nf(v, 1), 'média da abertura ao encerramento'],
-      ['Resolvidas no mesmo dia', comAb.length ? mesmo / comAb.length * 100 : 0, v => nf(v) + '%', `${nf(mesmo)} de ${nf(comAb.length)}`],
+      ['MTTR · tempo até resolver', MR ? MR.h : 0, v => MR ? fmtDur(v) : '–', MR ? `${nf(mesmo / (comAb.length || 1) * 100)}% resolvidas no mesmo dia` : 'sem falhas resolvidas'],
+      ['MTBF · tempo entre falhas', MB ? MB.dias : 0, v => MB ? nf(v, 1) + ' dias' : '–', MB ? (F.fr != null ? `frota ${F.fr}: ${nf(MB.int + 1)} falhas no período` : `média de ${nf(MB.frotas)} frotas com 2+ falhas`) : 'precisa de 2+ falhas na mesma frota'],
       ['Pendentes agora', abertas.length, v => nf(v), abertas.length ? `a mais antiga há ${nf(maisVelha)} dia(s)` : 'nenhuma em aberto']
     ];
     const el = $('#kpis');
@@ -274,8 +291,9 @@
     const L = feitas('fr'), g = new Map();
     L.forEach(r => { const x = g.get(r.fr) || { n: 0, min: 0, e: new Map(), c: new Map() }; x.n++; x.min += r.m || 0; x.e.set(r.e, (x.e.get(r.e) || 0) + 1); x.c.set(r.c, (x.c.get(r.c) || 0) + 1); g.set(r.fr, x); });
     const top = m => [...m].sort((a, b) => b[1] - a[1])[0][0];
-    const it = [...g].sort((a, b) => b[1].n - a[1].n).slice(0, 10).map(([fr, x]) => ({ k: fr, act: 'fr:' + fr, nome: `${fr} · ${DIC.e[top(x.e)]}`, v: x.n, cor: '#0e7049', txt: nf(x.n),
-      tip: `<b>Frota ${esc(fr)}</b>${esc(DIC.e[top(x.e)])}<br>${nf(x.n)} manutenções · ${horas(x.min)}<br>Mais comum: ${esc(DIC.c[top(x.c)])}` }));
+    const it = [...g].sort((a, b) => b[1].n - a[1].n).slice(0, 10).map(([fr, x]) => ({ k: fr, act: 'fr:' + fr, nome: `${fr} · ${DIC.e[top(x.e)]}`, v: x.n, cor: '#0e7049',
+      txt: (() => { const mb = mtbf(R.filter(r => r.fr === fr && r.ab != null && r.ab >= F.de && r.ab <= F.ate && bate(r, 'fr'))); return mb ? `${nf(x.n)} · ${nf(mb.dias, 1)} d` : nf(x.n); })(),
+      tip: `<b>Frota ${esc(fr)}</b>${esc(DIC.e[top(x.e)])}<br>${nf(x.n)} manutenções · ${horas(x.min)}<br>Mais comum: ${esc(DIC.c[top(x.c)])}<br>MTBF: ${(m => m ? nf(m.dias, 1) + ' dias' : '–')(mtbf(R.filter(r => r.fr === fr && r.ab != null && r.ab >= F.de && r.ab <= F.ate && bate(r, 'fr'))))} · MTTR: ${(m => m ? fmtDur(m.h) : '–')(mttr(L.filter(r => r.fr === fr)))}` }));
     barras($('#frotas'), it, { sel: F.fr });
   }
 
@@ -285,6 +303,17 @@
     const it = [...g].sort((a, b) => b[1].n - a[1].n).slice(0, 10).map(([f, x]) => ({ k: f, act: 'f:' + f, nome: DIC.f[f], v: x.n, cor: '#1fa463', txt: nf(x.n),
       tip: `<b>${esc(DIC.f[f])}</b>${nf(x.n)} manutenções · ${horas(x.min)}` }));
     barras($('#frentes'), it, { sel: F.f });
+  }
+
+  function confiabilidade() {
+    const ab = R.filter(r => r.ab != null && r.ab >= F.de && r.ab <= F.ate && bate(r, 'e') && falha(r)), L = feitas('e');
+    const tipos = new Map(); ab.forEach(r => tipos.set(r.e, (tipos.get(r.e) || 0) + 1));
+    const it = [...tipos].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([e, n]) => {
+      const mb = mtbf(ab.filter(r => r.e === e)), mr = mttr(L.filter(r => r.e === e));
+      return mb ? { k: e, act: 'e:' + e, nome: DIC.e[e], v: mb.dias, cor: '#0e7049', txt: `${nf(mb.dias, 1)} d · MTTR ${fmtDur(mr && mr.h)}`,
+        tip: `<b>${esc(DIC.e[e])}</b>${nf(n)} falhas no período (${nf(mb.frotas)} frotas com 2+)<br>MTBF: ${nf(mb.dias, 1)} dias entre falhas<br>MTTR: ${fmtDur(mr && mr.h)} até resolver` } : null;
+    }).filter(Boolean).sort((a, b) => a.v - b.v);
+    barras($('#confi'), it, { sel: F.e });
   }
 
   function faixas(L) {
@@ -331,7 +360,7 @@
 
   function desenhar() {
     const L = feitas();
-    cabecalho(L); kpis(L); evolucao(); porClasse(); mosaico(); tecnicos(); calor(); frotas(); frentes(); faixas(L); tabela(L);
+    cabecalho(L); kpis(L); evolucao(); confiabilidade(); porClasse(); mosaico(); tecnicos(); calor(); frotas(); frentes(); faixas(L); tabela(L);
   }
 
   // ---------- início ----------
