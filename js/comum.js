@@ -293,7 +293,7 @@
       let m = $('.menu'); if (m) { m.remove(); return; }
       m = document.createElement('div'); m.className = 'menu'; m.setAttribute('role', 'menu');
       m.innerHTML = `<p><b>${esc(S.nome)}</b>${S.admin ? 'Administrador' : 'Técnico'}</p>
-        <a href="index.html" role="menuitem">Mapa das pendências</a><a href="apontamentos.html" role="menuitem">Registros de serviço</a>
+        <a href="index.html" role="menuitem">Mapa das pendências</a><a href="apontamentos.html" role="menuitem">Registros de serviço</a><a href="dashboard.html" role="menuitem">Dashboard</a>
         <button type="button" role="menuitem" data-sair>Sair</button>`;
       document.body.appendChild(m); m.querySelector('[data-sair]').onclick = () => sair();
       setTimeout(() => document.addEventListener('click', function fora(ev) { if (!m.contains(ev.target)) { m.remove(); document.removeEventListener('click', fora); } }), 0);

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b5d3b">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icone-192.png">
+  <link rel="icon" href="img/marca.png">
+  <title>Dashboard – Pendências da automação</title>
+  <link rel="stylesheet" href="css/estilo.css?v=7">
+  <link rel="stylesheet" href="css/dashboard.css?v=1">
+</head>
+<body class="pagina-reg pagina-dash">
+  <header class="barra">
+    <a class="marca" href="index.html"><img src="img/marca.png" alt="Bioenergética Aroeira"><span><b>Pendências da automação</b><small>Dashboard</small></span></a>
+    <div class="direita">
+      <a class="pilula" href="index.html"><svg class="ic" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg><span class="so-largo">Mapa</span></a>
+      <a class="pilula" href="apontamentos.html"><svg class="ic" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span class="so-largo">Registros</span></a>
+      <button class="usr" id="btnUsuario" aria-label="Menu do usuário"></button>
+    </div>
+  </header>
+
+  <main class="conteudo dash">
+    <h1>Manutenções da automação</h1>
+    <p class="resumo" id="resumo">Carregando…</p>
+
+    <section class="filtros-dash" aria-label="Filtros">
+      <div class="periodos" role="group" aria-label="Período">
+        <button data-per="safra">Safra</button><button data-per="mes">Mês atual</button><button data-per="30">30 dias</button><button data-per="tudo">Tudo</button>
+        <label class="datas"><input type="date" id="de" aria-label="De"><span>até</span><input type="date" id="ate" aria-label="Até"></label>
+      </div>
+      <div class="selects">
+        <label>Classe<select id="fc"></select></label>
+        <label>Técnico<select id="ft"></select></label>
+        <label>Equipamento<select id="fe"></select></label>
+        <label>Frente<select id="ff"></select></label>
+      </div>
+      <div class="chips" id="chips"></div>
+    </section>
+
+    <section class="kpis" id="kpis"></section>
+
+    <div class="grade">
+      <article class="card c8"><header><h2>Evolução</h2><p id="evoSub">Pendências abertas e manutenções feitas</p></header>
+        <div class="legenda"><span><i class="lg-col"></i>Feitas</span><span><i class="lg-linha"></i>Abertas</span></div>
+        <div class="evo" id="evo"></div></article>
+      <article class="card c4"><header><h2>Tempo até a baixa</h2><p>Da abertura até o encerramento</p></header><div class="cols" id="lead"></div></article>
+
+      <article class="card c6"><header><h2>Horas por classe</h2><p>Toque numa classe para filtrar</p></header><div class="hb" id="classes"></div></article>
+      <article class="card c6"><header><h2>O que mais tomou tempo</h2><p id="tmSub">Ocorrências por horas de atendimento</p></header><div class="tm" id="tm"></div><div class="legenda" id="tmLeg"></div></article>
+
+      <article class="card c7"><header><h2>Por técnico</h2><p>Dividido por classe</p>
+        <div class="seg" id="tecMetrica" role="group" aria-label="Métrica"><button data-m="h" aria-pressed="true">Horas</button><button data-m="n" aria-pressed="false">Quantidade</button></div></header>
+        <div class="hb" id="tecs"></div><div class="legenda" id="tecLeg"></div></article>
+      <article class="card c5"><header><h2>Duração dos atendimentos</h2><p>Quanto tempo cada serviço levou</p></header><div class="cols" id="dur"></div></article>
+
+      <article class="card c7"><header><h2>Classe × equipamento</h2><p>Quantidade de manutenções</p></header><div class="hm" id="hm"></div></article>
+      <article class="card c5"><header><h2>Frotas reincidentes</h2><p>As 10 com mais manutenções</p></header><div class="hb" id="frotas"></div></article>
+
+      <article class="card c6"><header><h2>Por frente</h2><p>As 10 com mais manutenções</p></header><div class="hb" id="frentes"></div></article>
+      <article class="card c6"><header><h2>Pendências abertas agora</h2><p>Há quantos dias estão abertas</p></header><div class="cols" id="idade"></div></article>
+
+      <article class="card c12"><header><h2>Manutenções no filtro</h2><p id="tabSub"></p><button class="btn" id="btnExcel">Exportar Excel</button></header>
+        <div class="tabela-wrap"><table><thead><tr><th>Baixa</th><th>Frota</th><th>Equipamento</th><th>Classe</th><th>Ocorrência</th><th>Técnico</th><th>Tempo</th></tr></thead><tbody id="linhas"></tbody></table></div></article>
+    </div>
+    <p class="rodape">© Talamante · COA Bioenergética Aroeira</p>
+  </main>
+  <div class="tt" id="tt" role="tooltip" hidden></div>
+
+  <script src="js/cripto.js?v=6"></script>
+  <script src="js/comum.js?v=7"></script>
+  <script src="js/dashboard.js?v=1"></script>
+</body>
+</html>

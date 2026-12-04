@@ -1,13 +1,13 @@
 /* Service worker – faz o painel abrir e funcionar sem internet.
  * Site: guardado na instalação. Dados (criptografados): rede primeiro, cópia salva se estiver offline.
  * Mapa de satélite: os pedaços já vistos ficam guardados (até ~4000). API do GitHub: nunca guardada. */
-const VERSAO = 'pend-v7';
-const SITE = ['./', 'index.html', 'apontamentos.html', 'css/estilo.css', 'js/cripto.js', 'js/comum.js', 'js/app.js', 'js/apontamentos.js',
+const VERSAO = 'pend-v8';
+const SITE = ['./', 'index.html', 'apontamentos.html', 'dashboard.html', 'css/estilo.css', 'css/dashboard.css', 'js/dashboard.js', 'js/cripto.js', 'js/comum.js', 'js/app.js', 'js/apontamentos.js',
   'vendor/leaflet.js', 'vendor/leaflet.css', 'vendor/xlsx.mini.min.js', 'vendor/images/layers.png', 'vendor/images/layers-2x.png',
   'vendor/images/marker-icon.png', 'manifest.json', 'icone-192.png', 'icone-512.png',
   'img/logo.png', 'img/marca.png', 'vendor/fonts/manrope-latin-400-normal.woff2', 'vendor/fonts/manrope-latin-500-normal.woff2',
   'vendor/fonts/manrope-latin-600-normal.woff2', 'vendor/fonts/manrope-latin-700-normal.woff2', 'vendor/fonts/manrope-latin-800-normal.woff2'];
-const DADOS = ['dados/usuarios.json', 'dados/config.enc', 'dados/pendencias.enc', 'dados/talhoes.enc', 'dados/apontamentos.enc'];
+const DADOS = ['dados/usuarios.json', 'dados/config.enc', 'dados/pendencias.enc', 'dados/talhoes.enc', 'dados/apontamentos.enc', 'dados/dashboard.enc'];
 const MAX_MAPA = 4000;
 
 self.addEventListener('install', e => e.waitUntil((async () => {
