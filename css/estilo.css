@@ -65,8 +65,8 @@ svg.ic { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-wid
 .painel-topo { padding: 18px 20px 12px; border-bottom: 1px solid var(--linha); }
 .painel-topo h2 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -.4px; }
 .painel-topo p { margin: 2px 0 12px; color: var(--suave); font-size: 14px; }
-.segmentos { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--fundo); border-radius: 12px; padding: 4px; }
-.segmentos button { border: 0; background: none; padding: 8px 4px; border-radius: 9px; cursor: pointer; color: var(--suave); font-weight: 700; font-size: 14px; }
+.segmentos { display: grid; grid-template-columns: repeat(4, auto); background: var(--fundo); border-radius: 12px; padding: 4px; }
+.segmentos button { border: 0; background: none; padding: 8px 4px; border-radius: 9px; cursor: pointer; color: var(--suave); font-weight: 700; font-size: 13.5px; white-space: nowrap; }
 .segmentos button[aria-pressed=true] { background: var(--branco); color: var(--esmeralda); box-shadow: 0 1px 4px rgba(16, 35, 26, .12); }
 .segmentos b { font-weight: 800; margin-left: 4px; }
 .novo-ap { width: 100%; margin-top: 10px; min-height: 42px; }
@@ -89,6 +89,10 @@ svg.ic { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-wid
 .item .dias { font-size: 13px; font-weight: 700; color: var(--suave); text-align: right; white-space: nowrap; }
 .item.antiga .dias { color: var(--telha); }
 .item.atendida .dias { color: var(--vivo); }
+.item.espera .dias { color: #5f6b65; }
+.item.espera .ponto { background: #7b8781; box-shadow: 0 0 0 4px #e6eae8; }
+.obs-item { font-size: 12.5px; color: var(--suave); margin-top: 3px; }
+.obs-item.espera { display: inline-block; background: #e9edeb; color: #46524c; font-weight: 700; border-radius: 8px; padding: 2px 8px; }
 .vazio { text-align: center; color: var(--suave); padding: 36px 20px; }
 
 /* ---------- botões flutuantes ---------- */
@@ -105,6 +109,8 @@ svg.ic { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-wid
 .pino::before { content: ""; position: absolute; left: 8px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 9px; background: var(--ambar); }
 .pino.antiga::before { background: var(--telha); }
 .pino.atendida::before { background: var(--vivo); }
+.pino.espera { color: #4b5650; }
+.pino.espera::before { background: #7b8781; }
 .pino.ativo { background: var(--esmeralda); color: #fff; }
 .pino.ordem { background: var(--esmeralda); color: #fff; padding: 7px 11px; font-size: 14px; }
 .pino.ordem::before { display: none; }
@@ -130,6 +136,7 @@ svg.ic { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-wid
 .etiqueta { display: inline-block; border-radius: 99px; padding: 3px 11px; font-weight: 700; font-size: 13px; background: var(--ambar-claro); color: #8a5a14; margin-bottom: 8px; }
 .etiqueta.antiga { background: var(--telha-claro); color: var(--telha); }
 .etiqueta.atendida { background: var(--menta); color: var(--esmeralda); }
+.etiqueta.espera { background: #e9edeb; color: #46524c; }
 .ficha { display: grid; grid-template-columns: 116px 1fr; gap: 9px 12px; margin: 8px 0 4px; font-size: 14px; }
 .ficha dt { color: var(--suave); }
 .ficha dd { margin: 0; font-weight: 700; }

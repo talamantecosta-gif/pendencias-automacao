@@ -77,35 +77,37 @@
   const diasAberta = p => { const m = String(p.dataAbertura || '').match(/(\d+)\/(\d+)\/(\d+)/); return m ? Math.floor((Date.now() - new Date(+m[3], m[2] - 1, +m[1])) / 86400000) : null; };
   const temPos = p => isFinite(p.lat) && isFinite(p.lon) && p.lat && p.lon;
   const texto = p => [p.frota, p.equipamento, p.ocorrencia, p.frente, p.fazenda, p.talhao, p.fazProx && p.fazProx.faz].join(' ').toLowerCase();
-  const classe = p => situacao(p) === 'Resolvido' ? 'atendida' : diasAberta(p) >= DIAS_ANTIGA ? 'antiga' : '';
+  const resolvida = p => situacao(p) === 'Resolvido';
+  const emEspera = p => !!p.espera && !resolvida(p);
+  const classe = p => resolvida(p) ? 'atendida' : emEspera(p) ? 'espera' : diasAberta(p) >= DIAS_ANTIGA ? 'antiga' : '';
   const rotuloDias = p => { const d = diasAberta(p); return situacao(p) === 'Resolvido' ? 'Atendida' : d == null ? '–' : d <= 0 ? 'Hoje' : d === 1 ? '1 dia' : d + ' dias'; };
-  const etiqueta = p => `<span class="etiqueta ${classe(p)}">${situacao(p) === 'Resolvido' ? 'Atendida' : diasAberta(p) <= 0 ? 'Aberta hoje' : rotuloDias(p) + ' em aberto'}</span>`;
+  const etiqueta = p => `<span class="etiqueta ${classe(p)}">${resolvida(p) ? 'Atendida' : emEspera(p) ? 'Em espera · ' + rotuloDias(p) : diasAberta(p) <= 0 ? 'Aberta hoje' : rotuloDias(p) + ' em aberto'}</span>`;
   const fazendaCurta = p => p.fazenda ? `Fazenda ${esc(p.fazenda)}, talhão ${esc(p.talhao || '–')}` : p.fazProx ? `Perto da fazenda ${esc(p.fazProx.faz)}` : '';
 
   function visiveis() {
     const q = $('#busca').value.trim().toLowerCase();
     return D.pendencias.filter(p => {
-      const at = situacao(p) === 'Resolvido';
-      return (filtro === 'todas' || (filtro === 'atendidas' ? at : !at)) && (!q || texto(p).includes(q));
+      const at = resolvida(p), es = emEspera(p);
+      return (filtro === 'todas' || (filtro === 'atendidas' ? at : filtro === 'espera' ? es : !at && !es)) && (!q || texto(p).includes(q));
     });
   }
 
   function desenhar() {
-    const at = D.pendencias.filter(p => situacao(p) === 'Resolvido').length;
-    $('#nAbertas').textContent = D.pendencias.length - at; $('#nAtendidas').textContent = at; $('#nTodas').textContent = D.pendencias.length;
+    const at = D.pendencias.filter(resolvida).length, es = D.pendencias.filter(emEspera).length;
+    $('#nAbertas').textContent = D.pendencias.length - at - es; $('#nEspera').textContent = es; $('#nAtendidas').textContent = at; $('#nTodas').textContent = D.pendencias.length;
     const lista = visiveis();
-    const ab = D.pendencias.length - at, velhas = D.pendencias.filter(p => situacao(p) !== 'Resolvido' && diasAberta(p) >= DIAS_ANTIGA).length;
-    $('#titLista').textContent = filtro === 'atendidas' ? `${at} atendida${at === 1 ? '' : 's'}` : filtro === 'todas' ? `${D.pendencias.length} pendências` : `${ab} em aberto`;
+    const ab = D.pendencias.length - at - es, velhas = D.pendencias.filter(p => !resolvida(p) && !emEspera(p) && diasAberta(p) >= DIAS_ANTIGA).length;
+    $('#titLista').textContent = filtro === 'atendidas' ? `${at} atendida${at === 1 ? '' : 's'}` : filtro === 'espera' ? `${es} em espera` : filtro === 'todas' ? `${D.pendencias.length} pendências` : `${ab} em aberto`;
     if (D.geradoEm) $('#subLista').textContent = `${$('#info').textContent}.${velhas ? ` ${velhas} há mais de uma semana.` : ''}`;
     $('#itens').innerHTML = lista.map(p => {
       const sit = situacao(p), extra = sit && sit !== 'Resolvido' ? ` · ${esc(sit)}` : '';
       return `<article class="item ${classe(p)} ${p === selecionada ? 'ativo' : ''}" data-i="${D.pendencias.indexOf(p)}" tabindex="0">
         <span class="ponto"></span>
         <div><div class="t"><b>${esc(p.frota)}</b> · ${esc(p.equipamento || 'Equipamento')}</div><small>${esc(p.ocorrencia || '–')}</small>
-        <div class="meta">${esc(p.frente || 'Sem frente')}${fazendaCurta(p) ? ' · ' + fazendaCurta(p) : ''}${temPos(p) ? '' : ' · <span class="semposicao">sem posição no SGPA</span>'}${p.fw && p.fwEsperado && p.fw !== p.fwEsperado ? ' · <span class="semposicao">firmware incoerente</span>' : ''}${extra}</div></div>
+        <div class="meta">${esc(p.frente || 'Sem frente')}${fazendaCurta(p) ? ' · ' + fazendaCurta(p) : ''}${temPos(p) ? '' : ' · <span class="semposicao">sem posição no SGPA</span>'}${p.fw && p.fwEsperado && p.fw !== p.fwEsperado ? ' · <span class="semposicao">firmware incoerente</span>' : ''}${extra}</div>${p.obs && !resolvida(p) ? `<div class="obs-item ${emEspera(p) ? 'espera' : ''}">${emEspera(p) ? 'Em espera: ' : 'Obs.: '}${esc(p.obs)}</div>` : ''}</div>
         <span class="dias">${rotuloDias(p)}</span>
       </article>`;
-    }).join('') || `<p class="vazio">${filtro === 'atendidas' ? 'Nenhuma pendência atendida ainda.' : 'Nenhuma pendência encontrada.'}</p>`;
+    }).join('') || `<p class="vazio">${filtro === 'atendidas' ? 'Nenhuma pendência atendida ainda.' : filtro === 'espera' ? 'Nenhuma pendência em espera.' : 'Nenhuma pendência encontrada.'}</p>`;
     document.querySelectorAll('.item').forEach(el => {
       const abrir = () => abrirDetalhe(D.pendencias[+el.dataset.i]);
       el.onclick = abrir; el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); } };
@@ -173,6 +175,7 @@
     const d = diasAberta(p), hist = apsDe(p);
     const j = janela(cabPendencia(p, esc(p.ocorrencia || '')), `
       <dl class="ficha">
+        ${p.obs ? `<dt>${emEspera(p) ? 'Em espera' : 'Observação'}</dt><dd>${esc(p.obs)}</dd>` : ''}
         <dt>Aberta em</dt><dd>${esc(p.dataAbertura || '–')}${d != null ? ` (${d <= 0 ? 'hoje' : d === 1 ? 'há 1 dia' : 'há ' + d + ' dias'})` : ''}</dd>
         <dt>Frente</dt><dd>${esc(p.frente || '–')}</dd>
         <dt>Fazenda</dt><dd>${linhaFazenda(p)}</dd>
@@ -332,7 +335,7 @@
   async function tracarRota() {
     botoesRota.forEach(b => { b.disabled = true; b.textContent = 'Calculando…'; });
     const fim = () => botoesRota.forEach(b => { b.disabled = false; b.innerHTML = ICONE_ROTA; });
-    const alvo = D.pendencias.filter(p => temPos(p) && situacao(p) !== 'Resolvido');
+    const alvo = D.pendencias.filter(p => temPos(p) && !resolvida(p) && !p.espera); // em espera fica fora da rota
     if (!alvo.length) { fim(); return aviso('Nenhuma pendência em aberto com posição no mapa.', 'erro'); }
     const gps = await posicaoAtual(), inicio = gps || usina;
     const paradas = [];
