@@ -23,18 +23,6 @@
 
   <main class="conteudo chk">
     <h1>Vistoria dos equipamentos</h1>
-    <div class="conta" id="contaSb" hidden>Enviando como <b></b> · <button class="link" id="sairSb">trocar</button></div>
-    <section class="login-sb" id="loginSb" hidden>
-      <h2>Entre com seu e-mail da vistoria</h2>
-      <p>Só no primeiro acesso deste celular. Dá para preencher sem entrar: a vistoria fica guardada e é enviada depois.</p>
-      <form id="formSb">
-        <input name="email" type="email" placeholder="E-mail" autocomplete="username" required>
-        <input name="senha" type="password" placeholder="Senha" autocomplete="current-password" required>
-        <button type="submit" class="btn primario">Entrar</button>
-        <p class="erro-geral" id="erroSb" hidden></p>
-      </form>
-    </section>
-
     <nav class="abas" role="tablist">
       <button role="tab" data-aba="novo" aria-selected="true">Nova vistoria</button>
       <button role="tab" data-aba="fila" aria-selected="false">Fila <b id="nFila" hidden>0</b></button>
@@ -58,6 +46,7 @@
         <input type="search" id="buscaReg" inputmode="numeric" placeholder="Buscar frota">
         <button class="btn" id="btnAtualizarReg">Atualizar</button>
         <button class="btn" id="btnCsv">Excel (CSV)</button>
+        <button class="btn primario" id="btnPdf">Exportar PDF</button>
       </div>
       <p class="resumo" id="resumoReg"></p>
       <div id="listaReg" class="lista-chk"></div>
@@ -66,7 +55,8 @@
   </main>
 
   <script src="js/cripto.js?v=6"></script>
-  <script src="js/comum.js?v=9"></script>
-  <script src="js/checklist.js?v=1"></script>
+  <script src="js/comum.js?v=10"></script>
+  <script src="js/vistoria-campos.js?v=1"></script>
+  <script src="js/checklist.js?v=2"></script>
 </body>
 </html>

@@ -301,5 +301,5 @@
   }
 
   window.Painel = { menuUsuario, $, esc, p2, fmtDataHora, km, aviso, idPendencia, exigirLogin, sair, sessao: () => S, editarApontamento, excluirApontamento, reabrirPendencia, confirmar, acaoAdmin, lerCifrado, offline: () => usandoCopia || !navigator.onLine,
-    enviarApontamento, enviarFila, filaPor, filaTodos, filaQtd, salvarApontamento, resetCopia, sincronizar, pedirAtualizacao, esperarAtualizacao, atualizarBotaoSinc, carregarApontamentos, carregarFoto, reduzirFoto };
+    enviarApontamento, enviarFila, filaPor, filaTodos, filaQtd, salvarApontamento, resetCopia, sincronizar, pedirAtualizacao, esperarAtualizacao, atualizarBotaoSinc, carregarApontamentos, carregarFoto, reduzirFoto, ghCommit };
 })();
