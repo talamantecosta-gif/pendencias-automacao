@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b5d3b">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icone-192.png">
+  <link rel="icon" href="img/marca.png">
+  <title>Vistoria – Pendências da automação</title>
+  <link rel="stylesheet" href="css/estilo.css?v=8">
+  <link rel="stylesheet" href="css/checklist.css?v=1">
+</head>
+<body class="pagina-reg pagina-chk">
+  <header class="barra">
+    <a class="marca" href="index.html"><img src="img/marca.png" alt="Bioenergética Aroeira"><span><b>Pendências da automação</b><small>Vistoria dos equipamentos</small></span></a>
+    <div class="direita">
+      <span class="rede on" id="rede">Online</span>
+      <a class="pilula" href="index.html"><svg class="ic" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg><span class="so-largo">Mapa</span></a>
+      <button class="usr" id="btnUsuario" aria-label="Menu do usuário"></button>
+    </div>
+  </header>
+
+  <main class="conteudo chk">
+    <h1>Vistoria dos equipamentos</h1>
+    <div class="conta" id="contaSb" hidden>Enviando como <b></b> · <button class="link" id="sairSb">trocar</button></div>
+    <section class="login-sb" id="loginSb" hidden>
+      <h2>Entre com seu e-mail da vistoria</h2>
+      <p>Só no primeiro acesso deste celular. Dá para preencher sem entrar: a vistoria fica guardada e é enviada depois.</p>
+      <form id="formSb">
+        <input name="email" type="email" placeholder="E-mail" autocomplete="username" required>
+        <input name="senha" type="password" placeholder="Senha" autocomplete="current-password" required>
+        <button type="submit" class="btn primario">Entrar</button>
+        <p class="erro-geral" id="erroSb" hidden></p>
+      </form>
+    </section>
+
+    <nav class="abas" role="tablist">
+      <button role="tab" data-aba="novo" aria-selected="true">Nova vistoria</button>
+      <button role="tab" data-aba="fila" aria-selected="false">Fila <b id="nFila" hidden>0</b></button>
+      <button role="tab" data-aba="consultar" aria-selected="false">Consultar</button>
+    </nav>
+
+    <section class="painel-aba" id="aba-novo">
+      <p class="progresso" id="progresso"></p>
+      <form id="formChk" class="form-chk" novalidate></form>
+      <datalist id="frotas"></datalist>
+    </section>
+
+    <section class="painel-aba" id="aba-fila" hidden>
+      <p class="resumo">Vistorias salvas neste celular que ainda não foram enviadas.</p>
+      <button class="btn primario" id="btnSinc">Sincronizar agora</button>
+      <div id="listaFila" class="lista-chk"></div>
+    </section>
+
+    <section class="painel-aba" id="aba-consultar" hidden>
+      <div class="filtros-chk">
+        <input type="search" id="buscaReg" inputmode="numeric" placeholder="Buscar frota">
+        <button class="btn" id="btnAtualizarReg">Atualizar</button>
+        <button class="btn" id="btnCsv">Excel (CSV)</button>
+      </div>
+      <p class="resumo" id="resumoReg"></p>
+      <div id="listaReg" class="lista-chk"></div>
+    </section>
+    <p class="rodape">© Talamante · COA Bioenergética Aroeira</p>
+  </main>
+
+  <script src="js/cripto.js?v=6"></script>
+  <script src="js/comum.js?v=9"></script>
+  <script src="js/checklist.js?v=1"></script>
+</body>
+</html>

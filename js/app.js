@@ -190,6 +190,7 @@
           ? (S.admin ? '<button class="btn perigo-borda" data-a="reabrir">Voltar para pendente</button>' : '<p class="nota">Pendência atendida. Para registrar outro serviço, um administrador precisa voltá-la para pendente.</p>')
           : '<button class="btn primario" data-a="apontar">Registrar serviço</button>'}
         ${temPos(p) ? `<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}">Ir até lá</a>` : ''}
+        <a class="btn" href="checklist.html?frota=${encodeURIComponent(p.frota)}&desc=${encodeURIComponent(p.ocorrencia || '')}">Vistoria</a>
       </div>`, true);
     const ba = $('[data-a=apontar]', j.el); if (ba) ba.onclick = () => { j.fechar(); abrirApontamento(p); };
     const recarregar = async () => { j.fechar(); APS = await P.carregarApontamentos().catch(() => APS); desenhar(); abrirDetalhe(p); };
